@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="ja">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover" />
+    <meta name="theme-color" content="#102b2a" />
+    <title>雷鳴発電所 | Pinball 06</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23152e2a'/%3E%3Cpath d='M37 5 13 36h15l-2 23 26-35H36z' fill='%23ffcf62'/%3E%3C/svg%3E"
+    />
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <header>
+      <div class="brand"><i class="mark"></i> PINBALL <b>06</b></div>
+      <span class="header-name">雷鳴発電所</span>
+      <div class="utilities">
+        <button id="settings" aria-label="設定" title="設定">⚙︎</button
+        ><button id="pause" aria-label="一時停止" title="一時停止 (Esc)">Ⅱ</button>
+      </div>
+    </header>
+    <main>
+      <section class="machine" aria-label="ピンボール台">
+        <div class="mobile-score">
+          <b id="mini-score">0</b><span id="mini-pot">蓄電 0</span
+          ><span id="mini-ball">BALL 1/3</span>
+        </div>
+        <div class="frame">
+          <canvas
+            id="table"
+            width="800"
+            height="1200"
+            aria-label="雷鳴発電所のピンボール盤面"
+          ></canvas>
+        </div>
+        <div class="deck">
+          <div class="paddle">
+            <button class="nudge" data-key="nudgeL" aria-label="左に揺らす">‹ 揺らす</button
+            ><button class="flip" data-key="left" aria-label="左フリッパー">
+              ◀ <span>左</span>
+            </button>
+          </div>
+          <button class="launch" data-key="launch" aria-label="長押しして離すと発射">
+            <span id="launch-label">発 射</span><i></i>
+          </button>
+          <div class="paddle">
+            <button class="nudge" data-key="nudgeR" aria-label="右に揺らす">揺らす ›</button
+            ><button class="flip" data-key="right" aria-label="右フリッパー">
+              <span>右</span> ▶
+            </button>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <div class="title">
+          <div class="eyebrow"><i></i> THUNDER STATION</div>
+          <h1>雷鳴発電所</h1>
+          <p>電力を貯め、狙いを定めて打ち返す。</p>
+        </div>
+        <section class="console">
+          <div class="meter-head"><span>SCORE</span><span id="ball">BALL 01 / 03</span></div>
+          <strong id="score">0000000</strong>
+          <div class="charge-line">
+            <span>蓄電 <small>未確定</small></span
+            ><b id="pot">0</b>
+          </div>
+          <div class="bars" aria-hidden="true"><i id="potbar"></i></div>
+        </section>
+        <section class="task">
+          <div class="eyebrow"><i></i> 次のショット</div>
+          <h2 id="goal">点灯レーンを狙う</h2>
+          <p id="tip">発射を長押しして、目盛りで離してください。</p>
+          <div class="electrodes" id="electrodes" aria-label="電極の状態"></div>
+        </section>
+        <div class="routes">
+          <div>
+            <i class="route bank">↖︎</i><span>送電ランプ<small>蓄電を得点にする</small></span>
+          </div>
+          <div>
+            <i class="route risk">↗︎</i><span>昇圧ランプ<small>成功60%で蓄電2倍</small></span>
+          </div>
+        </div>
+        <div class="keys">
+          <kbd>←</kbd><kbd>→</kbd> 打撃　 <kbd>A</kbd><kbd>D</kbd> 揺らし　 <kbd>Space</kbd> 発射
+        </div>
+        <button id="records" class="record">
+          <span>自己ベスト</span><strong id="best">—</strong><span>›</span>
+        </button>
+      </aside>
+    </main>
+    <dialog id="modal">
+      <div class="dialog-inner">
+        <div class="eyebrow"><i></i> PINBALL 06</div>
+        <h2 id="modal-title"></h2>
+        <div id="modal-body"></div>
+        <div id="modal-actions"></div>
+      </div>
+    </dialog>
+    <script type="module" src="./src/app.js"></script>
+  </body>
+</html>
