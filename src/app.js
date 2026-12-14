@@ -1,5 +1,8 @@
 import { Game } from './game.js';
-import { DT, CAP, clamp } from './table.js';
+import { mountPractice } from './practice.js';
+import { readShot, shotQuery } from './shots.js';
+import { PaddleInput } from './controls.js';
+import { DT, CAP, SKILL_LANES, launchLane, clamp } from './table.js';
 import { Renderer } from './render.js';
 import { Sound } from './audio.js';
 const $ = (id) => document.getElementById(id);
@@ -37,6 +40,7 @@ const sound = new Sound(),
   renderer = new Renderer($('table'));
 sound.volume = settings.volume;
 let g,
+  controls,
   acc = 0,
   last = 0,
   dirty = '',
@@ -60,11 +64,12 @@ function newGame() {
     sound.hit(event);
     renderer.hit(event);
   });
+  controls = new PaddleInput(g);
   update();
 }
 function freeze() {
   if (!g.paused) {
-    g.cancelInputs();
+    controls.cancel();
     g.paused = true;
   }
   pointers.clear();
@@ -189,6 +194,7 @@ function result() {
     ],
   );
 }
+const laneNames = ['左', '中央', '右'];
 function update() {
   const r = g.rules,
     ready = g.phase === 'ready';
@@ -219,9 +225,9 @@ function update() {
         : r.multi
           ? '左右のランプを通す'
           : '電極を3枚倒す';
-    const lane = ['中央', '右', '左'][r.number - 1];
+    const lane = laneNames[SKILL_LANES[r.number - 1]];
     $('tip').textContent = ready
-      ? lane + 'が点灯中。発射を長押しして目盛りで離してください。'
+      ? lane + 'が点灯中。長押しで右、中央、左の順に変わります。狙ったレーンで離すと1万点。'
       : r.gateOpen
         ? r.multi
           ? '中央への一打で200,000点。'
@@ -238,10 +244,28 @@ function update() {
     );
     const launch = document.querySelector('.launch');
     launch.disabled = !ready;
-    launch.style.setProperty('--target', [50, 16, 84][r.number - 1] + '%');
-    $('launch-label').textContent = ready ? '発 射' : r.multi ? '大 放 電' : '通 電 中';
+    launch.style.setProperty('--zone', [68, 34, 0][SKILL_LANES[r.number - 1]] + '%');
+
   }
-  document.querySelector('.launch').style.setProperty('--power', g.strength * 100 + '%');
+  const launch = document.querySelector('.launch');
+  const target = SKILL_LANES[r.number - 1];
+  const lane = launchLane(g.strength);
+  const charging = g.chargeStart !== null;
+  const matched = charging && lane === target;
+  const rescue = Math.ceil(r.saveUntil - g.time);
+  const combo = r.combo ? Math.max(0, 4 - (g.time - r.lastTime)) : 0;
+  const text = ready
+    ? charging ? laneNames[lane] + 'レーン' : '長押しで発射'
+    : r.multi ? '大放電' : rescue > 0 ? '救済 ' + rescue + '秒' : '通電中';
+  const tip = ready
+    ? matched ? '今、離す！' : '狙い ・ ' + laneNames[target]
+    : r.gateOpen ? '中央へ' : r.multi ? '左右の坂へ' :
+      combo ? (r.lastSide ? '左へ ' : '右へ ') + combo.toFixed(1) + '秒' :
+      r.charge ? '左で送電' : '電極 あと' + r.targets.filter(Boolean).length + '枚';
+  if ($('launch-label').textContent !== text) $('launch-label').textContent = text;
+  if ($('launch-tip').textContent !== tip) $('launch-tip').textContent = tip;
+  launch.classList.toggle('matched', matched);
+  launch.style.setProperty('--power', g.strength * 100 + '%');
 }
 const mapping = {
   ArrowLeft: 'left',
@@ -258,11 +282,49 @@ function press(k, change) {
   change();
   const after = active(k);
   if (after !== before) {
-    g.input(k, after);
+    controls.send(k, after);
     document.querySelector('[data-key="' + k + '"]')?.classList.toggle('on', after);
   }
 }
+let disposePractice;
+function practiceLink(options) {
+  const url = new URL(location.href);
+  for (const key of ['practice', 'delay', 'boost', 'charge']) url.searchParams.delete(key);
+  if (options) {
+    for (const [key, value] of new URLSearchParams(shotQuery(options))) url.searchParams.set(key, value);
+  }
+  window.history.replaceState(null, '', url);
+}
+function togglePractice() {
+  if (panel && panel !== 'practice') return;
+  const entering = !disposePractice;
+  $('game').hidden = $('settings').hidden = $('pause').hidden = entering;
+  $('training').hidden = !entering;
+  $('practice').textContent = entering ? '本番に戻る' : '練習';
+  $('practice').setAttribute('aria-label', entering ? '本番に戻る' : '打ち返し練習');
+  window.scrollTo(0, 0);
+  if (entering) {
+    freeze();
+    panel = 'practice';
+    disposePractice = mountPractice($('training'), readShot(location.search) ?? undefined, {
+      onChange: practiceLink,
+    });
+  } else {
+    disposePractice();
+    disposePractice = null;
+    practiceLink(null);
+    panel = '';
+    if (g.phase === 'playing') pause();
+    else closePanel();
+  }
+}
+$('practice').onclick = togglePractice;
 window.addEventListener('keydown', (e) => {
+  if (panel === 'practice' && e.code === 'Escape') {
+    e.preventDefault();
+    if (!e.repeat) togglePractice();
+    return;
+  }
   if (e.code === 'Escape' && !panel) {
     e.preventDefault();
     pause();
@@ -316,8 +378,9 @@ document.querySelectorAll('[data-key]').forEach((btn) => {
   btn.onclick = (e) => {
     if (e.detail === 0 && !panel && !btn.disabled) {
       sound.enable();
-      g.input(k, true);
-      g.input(k, false);
+      if (active(k)) return;
+      controls.send(k, true);
+      controls.send(k, false);
     }
   };
 });
@@ -340,16 +403,20 @@ function frame(stamp) {
     acc += clamp((stamp - last) / 1000, 0, 0.1);
     while (acc + 1e-10 >= DT) {
       g.step();
+      controls.flush();
       acc -= DT;
     }
   }
   last = stamp;
-  update();
-  renderer.draw(g, settings);
+  if (panel !== 'practice') {
+    update();
+    renderer.draw(g, settings);
+  }
   if (g.phase === 'over' && !finished) result();
   requestAnimationFrame(frame);
 }
 newGame();
+if (readShot(location.search)) togglePractice();
 if (new URLSearchParams(location.search).has('replay'))
   window.exportPinballReplay = () => g.replay();
 requestAnimationFrame(frame);
