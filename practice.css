@@ -123,3 +123,10 @@
   .ts-work button, .ts-work select { font-size:12px; min-height:30px; padding:4px }
   .ts-out { padding:7px; font-size:12px }
 }
+@media (orientation:landscape) and (min-width:510px) and (max-width:600px) {
+  .ts-work { grid-template-columns:minmax(0, 1fr) minmax(286px, 1.5fr); gap:8px }
+  .ts-bar, .ts-key { flex-wrap:wrap; justify-content:center; gap:2px 6px; font-size:10px }
+  .ts-key span::before { width:16px; margin-right:3px }
+  .ts-board { width:min(100%,calc((100svh - 122px) * .86)) }
+  .ts-panel { gap:4px }
+}
