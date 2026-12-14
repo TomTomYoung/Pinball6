@@ -1,0 +1,125 @@
+#training {
+  width: min(960px, calc(100% - 32px));
+  margin: clamp(12px, 4svh, 48px) auto;
+}
+.ts-work, .ts-work * { box-sizing:border-box }
+.ts-work {
+  color:#19322d;
+  display:grid;
+  grid-template-columns:minmax(0, 1fr) minmax(340px, 1fr);
+  gap:clamp(14px, 3vw, 36px);
+  align-items:center;
+  font: 14px/1.5 system-ui, 'Yu Gothic', sans-serif;
+  font-variant-numeric:tabular-nums;
+  text-align:left;
+
+}
+.ts-board {
+  align-self:center;
+  background:#132e2a;
+  border:3px solid #173b34;
+  border-radius:12px;
+  color:#f8ebc4;
+  box-shadow:0 5px 0 #969580;
+  overflow:hidden;
+}
+.ts-field { aspect-ratio:800 / 930; overflow:hidden; position:relative }
+.ts-field canvas {
+  width:100%;
+  display:block;
+  height:auto;
+  aspect-ratio:2 / 3;
+  transform:translateY(-22.5%);
+}
+.ts-bar, .ts-key, .ts-play, .ts-time, .ts-out > div:first-child, .ts-range, .ts-options, .ts-presets {
+  display:flex;
+  gap:7px;
+  align-items:center;
+  justify-content:space-between;
+}
+.ts-bar, .ts-key { padding: 8px 12px; font-size:13px }
+.ts-bar b { color:#ffdb8d; font-size:16px }
+.ts-key { justify-content:center; gap:24px; font-size:12px }
+.ts-key span::before {
+  content:'';
+  display:inline-block;
+  vertical-align:middle;
+  width:28px;
+  border-top:3px solid #6af8eb;
+  margin-right:6px;
+}
+.ts-key span + span::before { border-top:3px dashed #f4d385 }
+.ts-panel { display:grid; gap:12px; min-width:0 }
+.ts-work button, .ts-work select {
+  font:inherit;
+  font-weight:700;
+  border:1px solid #a2b0a4;
+  border-radius:6px;
+  color:#19322d;
+  background:#fffdf6;
+  cursor:pointer;
+  min-height:39px;
+  padding:5px 9px;
+  touch-action:manipulation;
+}
+.ts-work button:disabled, .ts-work select:disabled { opacity:0.6; cursor:default }
+.ts-work button:hover:not(:disabled) { border-color:#0b4e41 }
+.ts-work :focus-visible { outline:3px solid #b7521d; outline-offset:2px }
+.ts-options label { display:grid; gap:4px; font-size:13px; font-weight:600; flex:auto }
+.ts-options select { font-size:14px; width:100%; min-width:0 }
+.ts-options[hidden], .ts-work a[hidden] { display:none }
+.ts-boost label { display:flex; align-items:center; gap:9px; flex:auto }
+.ts-boost select { width:auto; min-height:34px; font-size:13px }
+.ts-boost span { color:#495e55; font-size:12px }
+.ts-time { font-weight:700; padding-top:4px; border-top:1px solid #b7c6b9 }
+.ts-time b { font-size:20px; color:#145b4e; white-space:nowrap }
+.ts-range button { min-width:40px; font-size:18px }
+.ts-range input { width:100%; min-width:0; margin:0 5px; height:34px; accent-color:#145e50; cursor:pointer }
+.ts-presets button { flex:1; font-size:13px; padding-inline:2px }
+.ts-presets [aria-pressed=true] { color:white; background:#1a5146; border-color:#153630 }
+.ts-play button { flex:auto }
+.ts-play [data-strike] { background:#ffd172; color:#26362e; border-color:#bf8a31 }
+.ts-play [data-strike].ts-on-time { background:#b1f8d0; border-color:#20785b }
+.ts-play select { font-size:13px }
+.ts-out {
+  background:#153b34;
+  color:#fffcf0;
+  border-radius:8px;
+  padding:14px;
+  line-height:1.7;
+  font-size:13px;
+}
+.ts-out b { font-size:16px }
+.ts-out strong { color:#ffda8a; font-size:18px; white-space:nowrap }
+.ts-out [data-detail] { color:#d4e5db; margin:4px 0 }
+.ts-out [data-coach] { border-top:1px solid #579081; padding-top:6px }
+.ts-help { font-size:13px; color:#52635a }
+.ts-work a { color:#155647 }
+@media(max-width:740px) and (orientation:portrait), (max-width:600px) {
+  #training { width:min(96%,470px); margin:10px auto 18px }
+  .ts-work { grid-template-columns:minmax(0, 1fr); gap:13px }
+  .ts-panel { gap:7px }
+  .ts-panel .ts-options { order:1 }
+  .ts-panel .ts-help, .ts-panel a { order:2 }
+  .ts-board { width:min(100%, 37svh); justify-self:center }
+  .ts-key, .ts-bar { padding:4px 6px; gap:6px; font-size:11px }
+  .ts-bar b { font-size:13px }
+  .ts-play button, .ts-options select, .ts-time, .ts-presets button { font-size:12px }
+  .ts-work button, .ts-work select { min-height:34px; padding:4px 5px }
+  .ts-out { padding:8px 10px; font-size:12px }
+  .ts-out b { font-size:14px }
+  .ts-out strong { font-size:16px }
+  .ts-options, .ts-boost label { flex-wrap:wrap }
+  .ts-options label, .ts-boost span { font-size:12px }
+  .ts-time b { font-size:16px }
+}
+@media(orientation:landscape) and (max-height:600px) {
+  #training { width:min(97%,760px); margin:6px auto 18px }
+  .ts-work { gap:12px; align-items:start }
+  .ts-board { width:min(100%,calc((100svh - 111px) * 0.86)); align-self:start; justify-self:center }
+  .ts-panel { gap:5px }
+  .ts-bar, .ts-key { font-size:10px; padding:4px; gap:4px }
+  .ts-bar b { font-size:12px }
+  .ts-work button, .ts-work select { font-size:12px; min-height:30px; padding:4px }
+  .ts-out { padding:7px; font-size:12px }
+}

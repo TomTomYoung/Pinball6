@@ -506,3 +506,82 @@ dialog::backdrop {
     font-size: 38px;
   }
 }
+
+[hidden] { display: none !important }
+.utilities #practice {
+  width: auto;
+  padding-inline: 10px;
+  font-size: 13px;
+  color: #ffe3a4;
+  border-color: #ae9660;
+}
+.launch { font-size: clamp(12px, 1.2vw, 15px); padding: 0 2px 7px; letter-spacing: 0 }
+.deck .launch { letter-spacing: 0 }
+.launch small { display:block; font-size: 11px; line-height: 1.4 }
+.launch i {
+  height: 9px;
+  background: linear-gradient(to right, #123b36 var(--power, 0%), #946332 var(--power, 0%));
+}
+.launch i:after {
+  width: 32%;
+  left: var(--zone);
+  box-sizing: border-box;
+  border: 1px solid #fcf6df;
+  background: #ffffff48;
+}
+.launch i:before {
+  content: '';
+  position: absolute;
+  left: clamp(0%, var(--power, 0%), 97%);
+  height: 100%;
+  width: 3px;
+  z-index: 1;
+  background: white;
+}
+.launch.matched { background:#a4f5c8; border-color:#dcffe9 }
+.launch:disabled i { display:none }
+.launch:disabled { padding-bottom:0 }
+@media(max-width:405px) {
+  header { gap: 7px; padding-inline: 8px }
+  .header-name { padding-left: 7px; letter-spacing: 0; white-space: nowrap }
+  .utilities { gap:4px }
+  .utilities #practice { padding-inline:6px }
+}
+@media(max-width:345px) {
+  .header-name { display:none }
+}
+
+/* Keep both controls beside the full playfield on a short landscape display. */
+@media(orientation:landscape) and (max-height:600px) {
+  header { height:39px; padding-inline:12px }
+  .utilities button { height:30px }
+  main { display:block; min-height:0; padding:3px 6px 12px }
+  .machine {
+    display:grid;
+    width:min(100%, 850px);
+    margin:auto;
+    grid-template-columns:1fr calc((100svh - 53px) * 2 / 3) 1fr;
+    grid-template-rows:1fr auto;
+    gap:9px;
+  }
+  .frame { grid-column:2; grid-row:1 / -1; border-width:3px; border-radius:10px }
+  .deck { display:contents }
+  .mobile-score, .launch { align-self:center; justify-self:center; width:min(95%, 170px) }
+  .mobile-score {
+    display:grid;
+    grid-column:1;
+    grid-row:1;
+    gap:5px;
+    font-size:13px;
+    height:auto;
+    text-align:center;
+  }
+  .mobile-score b { font-size:clamp(16px,3.4vw,28px) }
+  .deck .launch { grid-column:3; grid-row:1; height:clamp(52px,18vh,90px) }
+  .paddle { grid-row:2; background:var(--ink); padding:5px; border-radius:7px; gap:4px }
+  .paddle:first-child { grid-column:1 }
+  .paddle:last-child { grid-column:3 }
+  .paddle .flip { min-height:clamp(45px,19vh,96px); font-size:19px }
+  .paddle .nudge { min-height:32px; font-size:13px }
+  aside { width:min(100%,440px); margin:25px auto 0 }
+}

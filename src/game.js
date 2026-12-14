@@ -6,7 +6,8 @@ import {
   UP,
   COILS,
   TARGETS,
-  LANES,
+  launchLane,
+  UPSTROKE,
   RETURN,
   RAMP,
   RAMP_WALLS,
@@ -123,7 +124,7 @@ export class Game {
     b.kind = 'launch';
     b.elapsed = 0;
     b.duration = 1570 / (1700 + 550 * power);
-    b.lane = power < 0.34 ? 2 : power < 0.68 ? 1 : 0;
+    b.lane = launchLane(power);
     b.power = power;
     this.chargeStart = null;
     this.phase = 'playing';
@@ -294,7 +295,7 @@ export class Game {
       const old = this.angles.map((a, i) => flipper(i, a));
       this.angles = this.angles.map((a, i) =>
         clamp(
-          a + ((this.held[i] ? -1 : 1) * (REST - UP) * h) / (this.held[i] ? 0.045 : 0.085),
+          a + ((this.held[i] ? -1 : 1) * (REST - UP) * h) / (this.held[i] ? UPSTROKE : 0.085),
           UP,
           REST,
         ),

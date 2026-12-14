@@ -6,6 +6,7 @@ import {
   SLINGS,
   TARGETS,
   LANES,
+  SKILL_LANES,
   CAP,
   REST,
   flipper,
@@ -447,7 +448,7 @@ export class Renderer {
     }
     c.drawImage(this.bg, 0, 0);
     for (let i = 0; i < 3; i++) {
-      const lit = r.skill && [1, 2, 0][r.number - 1] === i,
+      const lit = r.skill && SKILL_LANES[r.number - 1] === i,
         x = LANES[i];
       circle(c, x, 170, 17, lit ? '#ffd16a' : '#334e41', lit ? '#fff1bd' : '#97a182', 3);
       label(c, String(i + 1), x, 176, 16, lit ? '#3b3b26' : '#c5cbb2');
@@ -480,8 +481,8 @@ export class Renderer {
       : r.multi
         ? '左右のランプを狙う'
         : '電極を3枚倒す';
-    label(c, objective, 365, 565, 17, r.gateOpen ? '#ffe499' : '#d3bf85');
-    (r.multi ? r.lamps : r.targets.map((v) => !v)).forEach((lit, i, arr) => {
+    if (!g.practice) label(c, objective, 365, 565, 17, r.gateOpen ? '#ffe499' : '#d3bf85');
+    if (!g.practice) (r.multi ? r.lamps : r.targets.map((v) => !v)).forEach((lit, i, arr) => {
       circle(
         c,
         365 + (i - (arr.length - 1) / 2) * 22,

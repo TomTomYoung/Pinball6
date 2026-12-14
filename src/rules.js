@@ -1,4 +1,4 @@
-import { CAP } from './table.js';
+import { CAP, SKILL_LANES } from './table.js';
 
 export function generator(initialSeed) {
   let state = initialSeed >>> 0;
@@ -31,7 +31,7 @@ export class Rules {
     if (!this.skill) return null;
     this.skill = false;
     this.saveUntil = time + 8;
-    if (index === [1, 2, 0][this.number - 1]) return this.award(10000, 'スキルショット');
+    if (index === SKILL_LANES[this.number - 1]) return this.award(10000, 'スキルショット');
     return null;
   }
   coil() {

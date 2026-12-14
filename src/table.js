@@ -17,6 +17,9 @@ export const LEGS = [
   [225, 1035],
   [505, 1035],
 ];
+export const UPSTROKE = 0.045;
+export const SKILL_LANES = [1, 2, 0];
+export const launchLane = (power) => power < 0.34 ? 2 : power < 0.68 ? 1 : 0;
 export const LANES = [270, 365, 460];
 export const RAMP = [
   { x: 155, w: 76, side: -1 },

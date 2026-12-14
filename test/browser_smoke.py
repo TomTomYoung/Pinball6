@@ -102,6 +102,78 @@ def mobile(browser, url, errors):
     page.close()
 
 
+def practice(browser, url, errors):
+    for w, h in [(320, 568), (375, 760), (667, 375), (844, 390), (1280, 720)]:
+        page = browser.new_page(viewport={"width": w, "height": h}, has_touch=True,
+                                is_mobile=w < 1000, reduced_motion="reduce")
+        page.set_default_timeout(5000)
+        page.on("pageerror", lambda e: errors.append(str(e)))
+        page.clock.install()
+        page.goto(url + "?replay&practice=combo&delay=90")
+
+        def fits(selector):
+            bounds = page.locator(selector).bounding_box()
+            assert bounds["y"] >= 0 and bounds["y"] + bounds["height"] <= h, (w, selector, bounds)
+            assert page.evaluate("document.documentElement.scrollWidth <= innerWidth")
+
+        assert page.inner_text("[data-hit]") == "右の電極"
+        fits("[data-strike]")
+        page.tap('[data-tick="100"]')
+        assert "45,000" in page.inner_text("[data-score]")
+        page.tap('[data-step="-1"]')
+        page.tap('[data-step="-1"]')
+        assert "40,000" in page.inner_text("[data-score]")
+        assert "ボーナスなし" in page.inner_text("[data-coach]")
+        page.select_option('[name="boost"]', "miss")
+        page.tap('[data-tick="100"]')
+        assert "9,000" in page.inner_text("[data-score]")
+        page.select_option('[name="charge"]', "200000")
+        page.select_option('[name="boost"]', "hit")
+        assert "329,000" in page.inner_text("[data-score]")
+        page.select_option('[name="route"]', "bank")
+        assert "202,000" in page.inner_text("[data-score]")
+        assert not page.locator(".ts-boost").is_visible()
+        page.reload()
+        assert page.input_value('[name="route"]') == "bank"
+        page.tap("[data-replay]")
+        assert page.locator('[name="delay"]').is_disabled()
+        page.tap("[data-replay]")
+        assert page.locator('[name="delay"]').is_enabled()
+        page.tap("[data-strike]")
+        page.clock.run_for(2460)
+        page.tap("[data-strike]")
+        assert "完走" in page.inner_text("[data-hit]"), page.inner_text(".ts-out")
+        page.tap("#practice")
+        assert "practice=" not in page.url and "replay" in page.url
+        for selector in ("#table", ".launch", '[data-key="left"]', '[data-key="right"]'):
+            fits(selector)
+        assert page.inner_text("#best") == "—"
+        page.keyboard.down("Space")
+        page.clock.run_for(490)
+        assert page.inner_text("#launch-label") == "中央レーン"
+        assert "今" in page.inner_text("#launch-tip")
+        page.keyboard.up("Space")
+        page.clock.run_for(1150)
+        assert "救済" in page.inner_text("#launch-label")
+        page.locator('[data-key="left"]').evaluate("button => button.click()")
+        page.clock.run_for(110)
+        log = page.evaluate("exportPinballReplay().inputs")
+        assert log[-1][0] - log[-2][0] == 6
+        page.tap("#practice")
+        frozen = page.evaluate("exportPinballReplay().ticks")
+        score = page.inner_text("#score")
+        page.clock.run_for(1500)
+        page.keyboard.press("Escape")
+        assert page.get_by_role("dialog").is_visible()
+        assert page.evaluate("exportPinballReplay().ticks") == frozen
+        assert page.inner_text("#score") == score
+        page.get_by_role("button", name="再開", exact=True).click()
+        page.clock.run_for(150)
+        assert page.evaluate("exportPinballReplay().ticks") > frozen
+        page.close()
+        print("Practice, controls and resume passed", w, h)
+
+
 def main():
     with ThreadingHTTPServer(("127.0.0.1", 0), partial(QuietHandler, directory=ROOT)) as server:
         Thread(target=server.serve_forever, daemon=True).start()
@@ -111,6 +183,7 @@ def main():
             browser = pw.chromium.launch(executable_path=os.getenv("PINBALL_CHROMIUM"))
             desktop(browser, url, errors)
             mobile(browser, url, errors)
+            practice(browser, url, errors)
             browser.close()
         server.shutdown()
         assert not errors, errors

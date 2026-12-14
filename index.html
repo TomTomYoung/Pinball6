@@ -10,17 +10,19 @@
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='12' fill='%23152e2a'/%3E%3Cpath d='M37 5 13 36h15l-2 23 26-35H36z' fill='%23ffcf62'/%3E%3C/svg%3E"
     />
     <link rel="stylesheet" href="./styles.css" />
+    <link rel="stylesheet" href="./practice.css" />
   </head>
   <body>
     <header>
       <div class="brand"><i class="mark"></i> PINBALL <b>06</b></div>
       <span class="header-name">雷鳴発電所</span>
       <div class="utilities">
+        <button id="practice" aria-label="打ち返し練習">練習</button>
         <button id="settings" aria-label="設定" title="設定">⚙︎</button
         ><button id="pause" aria-label="一時停止" title="一時停止 (Esc)">Ⅱ</button>
       </div>
     </header>
-    <main>
+    <main id="game">
       <section class="machine" aria-label="ピンボール台">
         <div class="mobile-score">
           <b id="mini-score">0</b><span id="mini-pot">蓄電 0</span
@@ -42,7 +44,8 @@
             </button>
           </div>
           <button class="launch" data-key="launch" aria-label="長押しして離すと発射">
-            <span id="launch-label">発 射</span><i></i>
+            <span id="launch-label">長押しで発射</span>
+            <small id="launch-tip"></small><i aria-hidden="true"></i>
           </button>
           <div class="paddle">
             <button class="nudge" data-key="nudgeR" aria-label="右に揺らす">揺らす ›</button
@@ -89,6 +92,7 @@
         </button>
       </aside>
     </main>
+    <section id="training" hidden aria-label="打ち返し練習"></section>
     <dialog id="modal">
       <div class="dialog-inner">
         <div class="eyebrow"><i></i> PINBALL 06</div>
