@@ -103,7 +103,7 @@ def mobile(browser, url, errors):
 
 
 def practice(browser, url, errors):
-    for w, h in [(320, 568), (375, 760), (667, 375), (844, 390), (1280, 720)]:
+    for w, h in [(320, 568), (375, 760), (568, 320), (667, 375), (844, 390), (1280, 720)]:
         page = browser.new_page(viewport={"width": w, "height": h}, has_touch=True,
                                 is_mobile=w < 1000, reduced_motion="reduce")
         page.set_default_timeout(5000)
